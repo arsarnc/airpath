@@ -2,6 +2,7 @@
   "name": "airpath",
   "description": "A browser flight simulator with real airways, runways and simulated ATC radio",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",

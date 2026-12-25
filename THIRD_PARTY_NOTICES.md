@@ -1,6 +1,6 @@
 # Third-party notices
 
-Airpath includes work by others. Each item below keeps its own license, whatever license applies to Airpath's code.
+Airpath includes work by others. Each item below keeps its own license. The [MIT License](LICENSE) covers only Airpath's own code.
 
 ## Data
 

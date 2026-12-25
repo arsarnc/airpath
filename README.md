@@ -57,12 +57,14 @@ The [guide](docs/guide.md) explains every feature, how the simulation works, its
 
 ## Licenses
 
-No license has been chosen for Airpath's own code yet, so all rights are reserved for now.
+Airpath's own code is under the [MIT License](LICENSE). That covers `src/`, `scripts/`, `tests/` and `index.html`.
 
-The bundled data, fonts, icons and voice clips have their own terms, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Two matter most:
+**The MIT License does not cover** the bundled data, fonts, icons and voice clips. They keep their own terms, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Two matter most:
 
 - **Airspace sectors** come from the VATGlasses Data Project under CC BY-NC-SA 4.0, which **does not allow commercial use**.
 - **Airways and waypoints** come from FlightGear and X-Plane under the GNU GPL, version 2 or later.
+
+The complete app is therefore for noncommercial use, unless you replace the sector data and rebuild the files made from it.
 
 ## Credits
 
