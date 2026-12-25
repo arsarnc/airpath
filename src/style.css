@@ -955,6 +955,15 @@ td:first-child {
 .profile label {
   min-width: 0;
 }
+#etops-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+#etops-note.warning {
+  color: #ffc18e;
+}
 .profile .eyebrow {
   display: block;
   margin-bottom: 6px;

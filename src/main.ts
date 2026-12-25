@@ -17,6 +17,7 @@ import { parseFrequencies, type Frequencies } from './frequencies.ts'
 import { parseRunways, type Runways } from './runways.ts'
 import { parseProcedures, type Procedures } from './procedures.ts'
 import { radioScript } from './script.ts'
+import { rating, ratingNote } from './etops.ts'
 import { fleet, recommendStop, simulate, type Simulation } from './performance.ts'
 import { collectWaypoints, coordinates } from './waypoints.ts'
 import '@fontsource-variable/inter'
@@ -125,9 +126,22 @@ for (const family of new Set(fleet.map((f) => f.family))) {
 const radio = new FlightRadio()
 aircraft.value = 'Boeing 787-9'
 let simulation: Simulation
-aircraft.onchange = etops.onchange = () => {
+const profile = () => fleet.find((f) => f.name === aircraft.value)!
+function showRating() {
+  const { text, over } = ratingNote(profile(), Number(etops.value))
+  el('etops-note').textContent = text
+  el('etops-note').classList.toggle('warning', over)
+}
+etops.onchange = () => {
+  showRating()
   if (plan) plot(origin, destination, false, true)
 }
+// Each aircraft starts at its usual limit. The menu can still change it.
+aircraft.onchange = () => {
+  etops.value = String(rating(profile()).standard)
+  etops.dispatchEvent(new Event('change'))
+}
+showRating()
 const phone = matchMedia('(max-width:760px)')
 const clock = () => (el('utc').textContent = new Date().toISOString().slice(11, 19))
 clock()
@@ -658,7 +672,7 @@ function plot(a: Airport, b: Airport, initial = false, replan = false, selected?
       catalog,
       a,
       b,
-      fleet.find((f) => f.name === aircraft.value)!,
+      profile(),
       Number(etops.value),
       { runways, procedures },
     )
@@ -856,10 +870,11 @@ function assessmentText() {
           ' NM.'
         : 'The simulated route fits both limits.'
   return `<p><b>${escape(a.name)} · ${limit} min</b><br>${result}</p>
+  <p>ETOPS for this aircraft: <b>${ratingNote(a, limit).text}</b>.</p>
   <p>Route distance <b>${fmt(plan.nm)} NM</b> · Modeled range per leg <b>${fmt(a.range)} NM</b><br>${plan.legs ? plan.legs.map((l) => escape(l.stops[0].code) + ' → ' + escape(l.stops.at(-1)!.code) + ' · ' + fmt(l.nm) + ' NM<br>').join('') : ''}Assumed cruise speed <b>${a.cruise} kt</b></p>
   <p>At the most remote sample, the nearest candidate is <b>${escape(peak.airport.code)}</b> (${escape(peak.airport.name)}), ${fmt(peak.nm)} NM away. Estimated diversion time is <b>${worstMinutes} min</b>. The modeled radius is ${fmt(radius)} NM at an assumed diversion speed of ${a.diversion} kt.</p>
   <p>The model checks the route at intervals up to 5 NM. It counts medium and large airports with scheduled service and a listed open paved runway of at least ${fmt(a.runway)} ft. Turn on <b>Diversion airports</b> to see the nearest candidates along the route.</p>
-  <p><b>Simulation only.</b> ETOPS minutes are a scenario setting. The same diversion filter applies to all models, including four-engine aircraft. Actual aircraft and operator approvals, airport availability, weather, payload, fuel and reserves are not verified.</p>`
+  <p><b>Simulation only.</b> Each aircraft starts at its usual published ETOPS limit, or 60 min if no approval is confirmed, and you can change it. The same diversion filter applies to all models, including four-engine aircraft. An airline also needs its own approval, which can be lower. Actual approvals, airport availability, weather, payload, fuel and reserves are not verified.</p>`
 }
 el('assessment').onclick = () => modal('Aircraft & ETOPS', assessmentText())
 function about() {

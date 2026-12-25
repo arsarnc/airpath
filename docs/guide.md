@@ -69,7 +69,33 @@ To rebuild, extract that repository snapshot and run `node scripts/sectors.mjs /
 
 ### Diversion scenarios
 
-The diversion radius is the profile’s assumed diversion speed multiplied by the selected hours in still air. The 60-minute option represents a twin-engine baseline without extended operations. Real ETOPS planning depends on aircraft and operator approval and adequate airports. See [FAA AC 120-42B](https://www.faa.gov/documentLibrary/media/Advisory_Circular/120-42B.pdf). The same hypothetical diversion-time filter applies to all profiles, including four-engine types. It does not certify any combination.
+The diversion radius is the profile’s assumed diversion speed multiplied by the selected hours in still air. The 60-minute option represents a twin-engine baseline without extended operations. Choosing an aircraft sets its usual published limit from the table below, and you can change it. Real ETOPS planning depends on aircraft and operator approval and adequate airports. See [FAA AC 120-42B](https://www.faa.gov/documentLibrary/media/Advisory_Circular/120-42B.pdf). The same hypothetical diversion-time filter applies to all profiles, including four-engine types. It does not certify any combination.
+
+| Aircraft | Standard | Highest | Source |
+| --- | --- | --- | --- |
+| A220 | 180 | 180 | [EASA](https://www.easa.europa.eu/en/downloads/20964/en) |
+| A318, A319, A320, A321 and neo, LR and XLR versions | 180 | 180 | [EASA](https://www.easa.europa.eu/en/downloads/16507/en) |
+| A300-600R, A310-300 | 180 | 180 | [EASA](https://www.easa.europa.eu/en/downloads/17110/en) |
+| A330-200, -300 | 180 | 240 | EASA lists "beyond 180"; [240](https://en.wikipedia.org/wiki/ETOPS) |
+| A330-800, -900 | 180 | 285 | [Airbus](https://www.airbus.com/en/newsroom/press-releases/2019-01-easa-certifies-a330neo-for-beyond-180-minutes-etops), for the -900 |
+| A350 | 180 | 370 | [FlightGlobal](https://www.flightglobal.com/a350-secures-etops-capability-up-to-370min/114806.article), for the -900 |
+| 737-300, -400, -500 | 120 | 120 | [Boeing](https://boeing.mediaroom.com/1999-09-14-FAA-Extends-Boeing-Next-Generation-737-ETOPS-From-120-To-180-Minutes) |
+| 737-600 to -900ER | 180 | 180 | [Boeing](https://boeing.mediaroom.com/1999-09-14-FAA-Extends-Boeing-Next-Generation-737-ETOPS-From-120-To-180-Minutes) |
+| 737-8, 737-9 | 180 | 180 | [EASA](https://www.easa.europa.eu/en/downloads/7297/en) |
+| 757 | 180 | 180 | [FlightGlobal](https://www.flightglobal.com/757-300-wins-joint-certification/24987.article) for the -300; an industry guide for the -200 |
+| 767 | 180 | 180 | [ICAO](https://www.icao.int/sites/default/files/sp-files/SAM/Documents/2014-EDTO/EDTO%20Module%20%204%20%E2%80%93%20Aircraft%20certification%20considerations.pdf); [EASA](https://www.easa.europa.eu/en/downloads/7454/en) for the -400ER |
+| 777-200, -300 | 180 | 180 | [EASA](https://www.easa.europa.eu/en/downloads/7521/en) |
+| 777-200ER, -200LR, -300ER | 180 | 330 | [Boeing](https://boeing.mediaroom.com/2011-12-12-Boeing-to-Offer-up-to-330-Minute-ETOPS-on-777) |
+| 787 | 180 | 330 | [Boeing](https://boeing.mediaroom.com/2014-05-28-Boeing-Receives-330-Minute-ETOPS-Certification-for-787s), before the -10 |
+| E190 | 120 | 120 | [FlightGlobal](https://www.flightglobal.com/embraer-secures-e-190-etops-certification-from-us-faa/79969.article) |
+| E190-E2, E195-E2 | 120 | 120 | [FlightGlobal](https://flightglobal.com/air-transport/embraers-e2-jets-secure-120min-etops-certification-in-europe-brazil-and-usa/157380.article) |
+| ATR 42-600, 72-600 | 120 | 120 | [EASA](https://www.easa.europa.eu/en/downloads/7358/en) |
+
+The A330-800, A350-1000 and 787-10 use their family's highest figure; EASA lists each for ETOPS, but no source checked gives their exact maximum. Limits can also depend on the engine and the options fitted.
+
+- **Four engines (A340, A380, 747):** the twin-engine limits do not apply. [US rules](https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121/subpart-H/section-121.161) ask for approval beyond 180 minutes, so these start at 180.
+- **No approval confirmed, set to 60:** 717, 737-7, 737-10, C909, C919, E170, E175, E195, CRJ series and Dash 8-400. The [ERJ135 and ERJ145](https://www.easa.europa.eu/en/downloads/7461/en) are listed as not applicable.
+- **Not certified yet, set to 60:** 777-8 and 777-9.
 
 [The model](../src/performance.ts) considers medium or large airports listed with scheduled service and at least one open paved runway meeting the profile cutoff. These are proxies. Airport hours, rescue capability, actual runway suitability, restrictions, weather, payload, fuel and reserves are unknown to the simulator. Airport size and runway filters apply to diversions and suggested stopovers. User-selected endpoints are unrestricted.
 
