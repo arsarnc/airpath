@@ -2,6 +2,8 @@
 
 A flight simulator that runs in your browser. Pick two airports and an aircraft, then watch the flight follow real airways from runway to runway, with simulated air traffic control calls you can hear.
 
+**[Open Airpath](https://airpath.arsarn.workers.dev)** · [Airport review](https://airpath.arsarn.workers.dev/review/)
+
 ![Airpath showing a flight from San Francisco to New York with the ATC radio open](docs/images/airpath.jpg)
 
 > **For simulation only.** Never use Airpath for real navigation or flight planning. Its airways date from 2013, and there is no live traffic, weather or airspace data.
@@ -40,6 +42,12 @@ Open the address that Vite prints. The first flight, SFO to JFK, is ready to pla
 | `npm run preview` | Serve the finished build |
 
 To host the site, upload the contents of `dist/` (about 70 MB, mostly voice clips) to the root of a domain. It cannot load its data from a subfolder, so a GitHub Pages project address will not work.
+
+The live site runs on Cloudflare Workers, which builds every push to `main` with `npm run build` and then runs:
+
+```bash
+npx wrangler deploy --assets=./dist --name=airpath --compatibility-date=2026-12-01
+```
 
 ## Project layout
 
