@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.gz binary
+*.mp3 binary
+*.webp binary
+*.jpg binary
+*.pdf binary
+public/review/** linguist-generated
+docs/review/** linguist-generated

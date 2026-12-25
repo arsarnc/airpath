@@ -1,0 +1,33 @@
+{
+  "name": "airpath",
+  "description": "A browser flight simulator with real airways, runways and simulated ATC radio",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arsarnc/airpath.git"
+  },
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "test": "node --test tests/*.test.ts",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "lucide": "^1.96.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

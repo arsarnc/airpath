@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Airpath · Flight simulator</title>
+    <link rel="icon" href="/logo.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/logo.svg" alt="" />Airpath</div>
+      <span class="subtitle">Flight simulator</span>
+      <div class="spacer"></div>
+      <button id="reset-layout" hidden aria-label="Reset panel positions" title="Reset panel positions">
+        <i data-lucide="rotate-ccw"></i>
+      </button>
+      <button
+        id="show-aircraft"
+        class="toggle"
+        aria-label="Aircraft information"
+        aria-controls="aircraft-card"
+        aria-expanded="false"
+        title="Aircraft information"
+      >
+        <i data-lucide="plane"></i><span>Aircraft</span>
+      </button>
+      <button
+        id="show-radio"
+        class="toggle"
+        aria-label="ATC radio"
+        aria-controls="radio"
+        aria-expanded="false"
+        title="ATC radio"
+      >
+        <i data-lucide="radio"></i><span>ATC radio</span>
+      </button>
+      <a
+        id="review"
+        class="toggle"
+        href="/review/index.html"
+        target="_blank"
+        aria-label="Airport review, opens in a new tab"
+        title="Runways, flight paths and radio calls at each airport"
+      >
+        <i data-lucide="tower-control"></i><span>Airport review</span>
+      </a>
+      <button id="recent" aria-label="Recent routes">
+        <i data-lucide="history"></i><span>Recent routes</span>
+      </button>
+      <div class="utc"><i data-lucide="globe"></i><time id="utc"></time> UTC</div>
+      <button id="info" aria-label="About this simulation" title="About this simulation">
+        <i data-lucide="circle-help"></i>
+      </button>
+    </header>
+    <main>
+      <canvas id="terrain" aria-hidden="true"></canvas>
+      <canvas id="flight" aria-label="Flight route map. Drag to pan, scroll or pinch to zoom."></canvas>
+      <div id="fix-info" role="tooltip" hidden>
+        <b></b><span></span>
+        <div></div>
+      </div>
+      <div id="sector-tip" hidden role="tooltip"><b></b><span></span><small></small></div>
+      <button class="panel" id="sector-chip" hidden title="Show ATC radio and sector information">
+        <i data-lucide="radio"></i><span id="chip-call"></span><b id="chip-channel"></b>
+      </button>
+      <aside id="planner" class="panel">
+        <button class="title" id="collapse" aria-expanded="true">
+          <i data-lucide="route"></i><span>Route planner</span><span id="compact"></span
+          ><i data-lucide="chevron-up"></i>
+        </button>
+        <div id="body">
+          <form id="form">
+            <div class="fields">
+              <label class="airport">
+                <i data-lucide="plane-takeoff"></i>
+                <span class="eyebrow">Origin</span>
+                <span class="field"
+                  ><input
+                    id="from"
+                    aria-label="Origin airport code or city"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Code or city"
+                    maxlength="60"
+                    role="combobox"
+                    aria-controls="suggestions"
+                    aria-expanded="false" /><span class="city"></span
+                ></span>
+              </label>
+              <button id="swap" type="button" aria-label="Swap airports" title="Swap airports">
+                <i data-lucide="arrow-down-up"></i>
+              </button>
+              <label class="airport">
+                <i data-lucide="plane-landing"></i>
+                <span class="eyebrow">Destination</span>
+                <span class="field"
+                  ><input
+                    id="to"
+                    aria-label="Destination airport code or city"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Code or city"
+                    maxlength="60"
+                    role="combobox"
+                    aria-controls="suggestions"
+                    aria-expanded="false" /><span class="city"></span
+                ></span>
+              </label>
+              <div id="suggestions" class="panel" role="listbox" hidden></div>
+            </div>
+            <div class="profile">
+              <label
+                ><span class="eyebrow">Aircraft</span>
+                <span class="choice"
+                  ><select id="aircraft" disabled></select
+                  ><i data-lucide="chevron-down"></i
+                ></span>
+              </label>
+              <label
+                ><span class="eyebrow">ETOPS</span>
+                <span class="choice"
+                  ><select id="etops" disabled>
+                    <option value="60">60 min</option>
+                    <option value="90">90 min</option>
+                    <option value="120">120 min</option>
+                    <option value="180" selected>180 min</option>
+                    <option value="240">240 min</option>
+                    <option value="330">330 min</option></select
+                  ><i data-lucide="chevron-down"></i
+                ></span>
+              </label>
+            </div>
+            <div id="error" role="alert" hidden></div>
+            <button type="submit" id="plot" disabled>
+              <span>Loading routes…</span><i data-lucide="arrow-right"></i>
+            </button>
+          </form>
+          <section id="summary" hidden>
+            <div class="summary-head">
+              <h2 id="pair"></h2>
+              <button id="source"></button>
+            </div>
+            <div class="stats">
+              <div><span>Distance</span><strong id="distance"></strong></div>
+              <div><span>Est. flight time</span><strong id="duration"></strong></div>
+            </div>
+            <button id="assessment" aria-live="polite">
+              <span><span id="result"></span><span id="max-time"></span></span>
+              <i data-lucide="circle-help"></i>
+            </button>
+            <button id="stop">
+              <i data-lucide="map-pin"></i><span id="stop-label">Find a stopover</span
+              ><i data-lucide="chevron-right"></i>
+            </button>
+            <button id="details">
+              <i data-lucide="list-tree"></i>Route details<span id="count"></span
+              ><i data-lucide="chevron-right"></i>
+            </button>
+          </section>
+        </div>
+      </aside>
+
+      <section id="aircraft-card" aria-label="Aircraft information" class="panel overlay" hidden>
+        <div class="card-head">
+          <button
+            id="expand-aircraft"
+            aria-expanded="false"
+            aria-controls="aircraft-specs"
+            title="Expand aircraft information"
+          >
+            <i data-lucide="plane"></i><strong id="model"></strong><i data-lucide="chevron-down"></i>
+          </button>
+          <button id="hide-aircraft" aria-label="Hide aircraft card"><i data-lucide="x"></i></button>
+        </div>
+        <div class="card-strip">
+          <div><span>Max range</span><b id="range-nm"></b></div>
+          <div><span>Cruise</span><b id="cruise"></b></div>
+          <button id="view-range">View range</button>
+        </div>
+        <div id="aircraft-specs" hidden>
+          <p id="family"></p>
+          <dl>
+            <dt>Engines</dt>
+            <dd id="engines"></dd>
+            <dt>Modeled cruise altitude</dt>
+            <dd id="ceiling"></dd>
+            <dt>Diversion speed</dt>
+            <dd id="divert-speed"></dd>
+            <dt>ETOPS setting</dt>
+            <dd id="divert-time"></dd>
+            <dt>Diversion radius</dt>
+            <dd id="divert-range"></dd>
+            <dt>Runway filter</dt>
+            <dd id="runway"></dd>
+          </dl>
+          <div id="range-use"></div>
+          <p class="note">
+            Illustrative passenger profile. Range excludes wind, reserve fuel and payload adjustments.
+          </p>
+        </div>
+      </section>
+      <section id="radio" aria-label="Simulated ATC radio" class="panel overlay" hidden>
+        <div class="card-head">
+          <i data-lucide="radio"></i><strong>ATC radio</strong>
+          <button id="show-dialog" aria-pressed="true" aria-controls="calls" title="Hide dialog">
+            <i data-lucide="message-square-text"></i><span>Dialog</span>
+          </button>
+          <button id="sound" aria-pressed="false" title="Toggle automatic voice playback">
+            <i data-lucide="volume-2"></i><span>Voice off</span>
+          </button>
+          <button id="hide-radio" aria-label="Hide radio"><i data-lucide="x"></i></button>
+        </div>
+        <section id="station">
+          <div><b id="controller"></b><strong id="channel"></strong></div>
+          <p id="area"></p>
+          <button id="handoffs"><span id="upcoming"></span><i data-lucide="chevron-right"></i></button>
+        </section>
+        <label id="pace-option" hidden
+          ><input type="checkbox" id="radio-pace" checked />Slow to 1× during radio calls</label
+        >
+        <div id="calls" role="log" aria-label="Simulated transmissions"></div>
+        <div id="radio-status" class="note"></div>
+      </section>
+      <div class="tools">
+        <button
+          id="layers"
+          class="panel"
+          aria-label="Map layers"
+          title="Map layers"
+          aria-expanded="false"
+        >
+          <i data-lucide="layers"></i>
+        </button>
+        <div class="panel" id="layer-menu" hidden>
+          <h3>Map layers</h3>
+          <label
+            ><input type="checkbox" checked value="sectors" />ATC sectors<span class="sector-key"></span
+          ></label>
+          <div id="sector-options">
+            <select id="slice" aria-label="ATC altitude slice">
+              <option value="auto">Follow aircraft</option>
+              <option value="50">5,000 ft</option>
+              <option value="100">10,000 ft</option>
+              <option value="180">FL180</option>
+              <option value="230">FL230</option>
+              <option value="290">FL290</option>
+              <option value="330">FL330</option>
+              <option value="350">FL350</option>
+              <option value="390">FL390</option>
+            </select>
+            <p id="atc-caption">Loading sector data…</p>
+          </div>
+          <label
+            ><input type="checkbox" checked value="range" />Range radius<span class="range-key"></span
+          ></label>
+          <button id="layer-range">View aircraft range</button>
+          <label
+            ><input type="checkbox" value="airports" />Airports<span class="airport-key"></span
+          ></label>
+          <label
+            ><input type="checkbox" value="diversions" />Diversion airports<span
+              class="diversion-key"
+            ></span
+          ></label>
+          <div class="network-layers">
+            <label><input id="network" type="checkbox" />Airways &amp; waypoints</label>
+            <label
+              ><input type="checkbox" value="airways" />All airways<span class="airway-key"></span
+            ></label>
+            <label
+              ><input type="checkbox" value="fixes" />All waypoints<span class="fix-key"></span
+            ></label>
+            <p id="network-hint" role="status">2013 data · Zoom in for names</p>
+          </div>
+          <label><input type="checkbox" checked value="waypoints" />Route waypoints</label>
+          <label><input type="checkbox" checked value="cities" />Place names</label>
+          <label><input type="checkbox" checked value="borders" />Borders &amp; rivers</label>
+          <label><input type="checkbox" value="grid" />Coordinate grid</label>
+        </div>
+        <div class="panel zoom">
+          <button id="plus" aria-label="Zoom in" title="Zoom in"><i data-lucide="plus"></i></button>
+          <button id="minus" aria-label="Zoom out" title="Zoom out"><i data-lucide="minus"></i></button>
+        </div>
+        <button
+          id="follow"
+          class="panel"
+          aria-label="Follow aircraft"
+          title="Follow aircraft at current zoom"
+          aria-pressed="false"
+          disabled
+        >
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <button id="fit" class="panel" aria-label="Fit route" title="Fit route">
+          <i data-lucide="scan"></i>
+        </button>
+      </div>
+      <section id="playback" class="panel" aria-label="Flight simulation" hidden>
+        <div class="telemetry">
+          <div>
+            <span><i data-lucide="mountain"></i>Altitude</span><strong id="alt"></strong>
+          </div>
+          <div>
+            <span><i data-lucide="gauge"></i>Ground speed</span><strong id="speed"></strong>
+          </div>
+          <div>
+            <span><i data-lucide="compass"></i>Heading</span><strong id="heading"></strong>
+          </div>
+          <div>
+            <span><i data-lucide="flag"></i>Remaining</span><strong id="remaining"></strong>
+          </div>
+        </div>
+        <div class="course">
+          <div>
+            <span><i data-lucide="map-pin"></i>Position</span><strong id="position"></strong>
+          </div>
+          <div id="waypoint">
+            <span
+              ><i data-lucide="route"></i><span id="waypoint-label"></span><b id="waypoint-count"></b
+            ></span>
+            <strong><span id="waypoint-next"></span><small id="waypoint-nm"></small></strong>
+            <div
+              id="waypoint-bar"
+              role="progressbar"
+              aria-label="Progress to the next waypoint"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
+          </div>
+        </div>
+        <div class="player">
+          <button id="play" aria-label="Play simulation" title="Play simulation">
+            <i data-lucide="play"></i><i data-lucide="pause"></i>
+          </button>
+          <button id="reset" aria-label="Restart flight" title="Restart flight">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+          <time id="current"></time>
+          <input aria-label="Flight progress" type="range" id="progress" min="0" max="10000" value="0" />
+          <time id="total"></time>
+          <label class="rate"
+            ><select id="rate" aria-label="Playback speed" title="Playback speed">
+              <option>1×</option>
+              <option>10×</option>
+              <option>20×</option>
+              <option>30×</option>
+              <option>60×</option>
+              <option selected>300×</option>
+              <option>600×</option>
+              <option>1200×</option></select
+            ><i data-lucide="chevron-down"></i
+          ></label>
+        </div>
+      </section>
+      <div id="scale"></div>
+      <button id="credit">Natural Earth · OurAirports</button>
+    </main>
+    <dialog id="dialog" class="panel">
+      <div class="modal-head">
+        <h2></h2>
+        <button aria-label="Close" id="close"><i data-lucide="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.cache/
+.DS_Store
+*.log
+
+# Secrets
+.env*
+!.env.example
+
+# Older copy of public/review/index.html
+docs/review/index.html

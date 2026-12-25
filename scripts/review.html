@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Airport review · Airpath</title>
+<link rel="icon" href="/logo.svg" />
+<style>
+  :root { --bg:#0b1520; --panel:#111f2d; --line:#26394b; --text:#e9f1f7; --soft:#9fb3c4; --go:#4fe0cb; --in:#ffb86b; --real:#a9b8ff; --warn:#ffd479; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 Inter,system-ui,sans-serif }
+  button,input,select,textarea { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 11px }
+  button { cursor:pointer } button:hover { border-color:var(--soft) }
+  :focus-visible { outline:2px solid var(--go); outline-offset:2px }
+  button[aria-pressed=true],button[aria-selected=true] { background:var(--go); border-color:var(--go); color:#06211d }
+  header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line) }
+  .home { display:flex; align-items:center; gap:8px; color:inherit; text-decoration:none; font-weight:700; font-size:18px } .home img { width:28px } .home:hover { color:var(--go) }
+  h1 { font-size:16px; font-weight:500; color:var(--soft); margin:0 14px 0 0 } h2 { font-size:22px; margin:0; text-wrap:balance } h3 { font-size:15px; margin:22px 0 8px }
+  #copy { margin-left:auto }
+  .airports { display:grid; grid-template-columns:300px minmax(0,1fr); height:calc(100vh - 67px) }
+  aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; padding:14px; gap:8px }
+  #list { overflow:auto; flex:1; margin:0 -6px }
+  #list button { display:flex; gap:10px; width:100%; border:0; background:none; text-align:left; padding:7px 8px; border-radius:6px }
+  #list button:hover { background:var(--panel) } #list button[aria-current=true] { background:var(--line) }
+  #list b { width:42px } #list span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--soft) } #list i { font-style:normal; color:var(--go) }
+  main { overflow:auto; padding:20px 24px 60px }
+  .soft { color:var(--soft) } .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+  .two { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:24px; margin-top:16px }
+  svg { width:100%; display:block; background:#08111a; border:1px solid var(--line); border-radius:12px }
+  svg text { font:11px system-ui; fill:var(--soft) } svg .rw { fill:var(--text); font-weight:600 }
+  .key { display:flex; flex-wrap:wrap; gap:4px 16px; margin:8px 0 0; font-size:13px; color:var(--soft) } .key i { display:inline-block; width:20px; border-top:3px solid; vertical-align:middle; margin-right:6px }
+  ol { list-style:none; margin:0; padding:0 } ol li { padding:7px 0; border-bottom:1px solid var(--line) } ol small { display:block; color:var(--go) } ol .Pilot small { color:var(--real) }
+  ul { margin:0; padding-left:18px } .issues li { color:var(--warn); margin:3px 0 }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums } th { text-align:left; color:var(--soft); font-weight:500 } td,th { padding:6px 10px 6px 0; border-bottom:1px solid var(--line); vertical-align:top }
+  .scroll { overflow-x:auto } textarea { width:100%; min-height:74px; margin-top:8px }
+  .page { max-width:1050px; margin:0 auto; padding:24px 20px 60px } [hidden] { display:none!important }
+  @media (max-width:860px) { .airports { display:block; height:auto } aside { border:0; max-height:46vh } .two { grid-template-columns:minmax(0,1fr) } main { padding:16px } }
+</style>
+<header>
+  <a class="home" href="/" title="Open the flight simulator"><img src="/logo.svg" alt="" />Airpath</a>
+  <h1>Airport review</h1>
+  <div class="row" role="tablist">
+    <button role="tab" data-tab="airports" aria-selected="true">Airports</button>
+    <button role="tab" data-tab="all">Every airport</button>
+    <button role="tab" data-tab="phrases">Phrases</button>
+  </div>
+  <button id="copy">Copy my notes</button>
+</header>
+<div id="airports" class="airports">
+  <aside>
+    <input id="find" type="search" placeholder="Code, city or country" aria-label="Find an airport" />
+    <select id="filter" aria-label="Filter airports">
+      <option value="large">Large airports</option>
+      <option value="all">All scheduled airports</option>
+      <option value="ils">Large, no ILS in data</option>
+      <option value="faa">With published FAA paths</option>
+      <option value="noted">With my notes</option>
+    </select>
+    <div id="count" class="soft"></div>
+    <div id="list"></div>
+  </aside>
+  <main id="airport"></main>
+</div>
+<div id="all" class="page" hidden>
+  <h2>How every flight works</h2>
+  <p>These rules apply at all airports. Figures are for SFO to JFK in a 787-9.</p>
+  <div class="scroll"><table>
+    <tr><th>Moment</th><th>Before</th><th>Now</th><th>Typical real flight</th></tr>
+__MOMENTS__
+  </table></div>
+  <h3>Flight path</h3>
+  <ul>
+    <li>Flights take off and land along a real runway, at the airport's real height above sea level.</li>
+    <li>US airports use published FAA departures, arrivals and final approaches where one suits the route. Elsewhere the path is an estimate: 3 NM straight out, and a straight final of up to 10 NM.</li>
+    <li>Speed stays at or below 250 knots under 10,000 ft. The descent is about 3 degrees.</li>
+    <li>Eastbound flights cruise at odd levels and westbound flights at even levels. A few countries use other rules.</li>
+  </ul>
+  <h3>Still simplified</h3>
+  <ul>
+    <li>There is no wind, so the runway follows the direction of your flight. Real airports choose by wind, then use the same direction for all traffic.</li>
+    <li>Tower and departure frequencies come from a community list, OurAirports. Some may be out of date, and some airports have none.</li>
+    <li>The calls never name a departure (SID) or arrival (STAR), and descent goes straight to one height.</li>
+    <li>Published paths leave out steps without a fix, such as "fly heading 050".</li>
+    <li>Large airports with no ILS in the data get a satellite (RNAV or RNP) approach. That is a guess.</li>
+  </ul>
+  <p class="soft">The "typical real flight" figures are common rules of thumb, not taken from a source for this flight.</p>
+</div>
+<div id="phrases" class="page" hidden>
+  <h2>Every phrase</h2>
+  <p class="soft">Each row is one recording. The same words in both voices count twice. The app has a recording of each one.</p>
+  <div class="row"><input id="pfind" type="search" placeholder="Search phrases" aria-label="Search phrases" /><select id="ptype" aria-label="Phrase type"></select><select id="pvoice" aria-label="Voice"><option value="">Both voices</option><option>controller</option><option>pilot</option></select><span id="pcount" class="soft"></span></div>
+  <div class="scroll"><table id="ptable"></table></div><p><button id="more">Show more</button></p>
+</div>
+<script id="data" type="text/plain">__DATA__</script>
+<script>__CODE__</script>
+<script type="module">
+  const bytes = Uint8Array.from(atob(document.getElementById('data').textContent), (c) => c.charCodeAt(0))
+  const data = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  let notes = {}
+  try { notes = JSON.parse(localStorage.getItem('airpath-review') ?? '{}') } catch {}
+  const save = () => { try { localStorage.setItem('airpath-review', JSON.stringify(notes)) } catch {} }
+  const names = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest']
+  // The address can name an airport, such as #LHR.
+  const linked = () => data.airports.find((a) => a.code === decodeURIComponent(location.hash.slice(1)).toUpperCase())
+  let current = linked() ?? data.airports.find((a) => a.code === 'SFO') ?? data.airports[0], side = 2, arriving = false
+  onhashchange = () => { const a = linked(); if (a && a !== current) { current = a; list(); show() } }
+
+  for (const tab of document.querySelectorAll('[data-tab]'))
+    tab.onclick = () => {
+      for (const t of document.querySelectorAll('[data-tab]')) { t.setAttribute('aria-selected', t === tab); $(t.dataset.tab).hidden = t !== tab }
+    }
+  const filters = {
+    large: (a) => !a.size, all: () => true, faa: (a) => a.finals.length || a.departures.length || a.arrivals.length,
+    ils: (a) => a.issues.some((i) => i.startsWith('Large airport')), noted: (a) => notes[a.code],
+  }
+  function list() {
+    const q = $('find').value.trim().toLowerCase()
+    const hit = (a) => !q || a.code.toLowerCase() === q || a.icao.toLowerCase() === q || a.country.toLowerCase() === q || (q.length > 2 && (a.city + ' ' + a.name).toLowerCase().includes(q))
+    const found = data.airports.filter((a) => (q ? hit(a) : filters[$('filter').value](a)))
+    $('count').textContent = found.length.toLocaleString('en-US') + (found.length === 1 ? ' airport' : ' airports') + (found.length > 300 ? ', first 300 shown' : '') + ' · ' + Object.keys(notes).length + ' with notes'
+    $('list').replaceChildren(...found.slice(0, 300).map((a) => {
+      const b = document.createElement('button')
+      b.innerHTML = '<b>' + esc(a.code) + '</b><span>' + esc(a.city || a.name) + ', ' + esc(a.country) + '</span><i>' + (notes[a.code] ? (notes[a.code].ok ? 'OK' : 'Note') : '') + '</i>'
+      b.setAttribute('aria-current', a === current)
+      b.onclick = () => { current = a; history.replaceState(null, '', '#' + a.code); list(); show() }
+      return b
+    }))
+  }
+  $('find').oninput = $('filter').onchange = list
+
+  const rad = Math.PI / 180
+  // Distance from a point to a line segment
+  const near2 = (p, q, m) => {
+    const [x, y] = [q[0] - p[0], q[1] - p[1]], t = Math.max(0, Math.min(1, ((m[0] - p[0]) * x + (m[1] - p[1]) * y) / (x * x + y * y || 1)))
+    return Math.hypot(p[0] + x * t - m[0], p[1] + y * t - m[1])
+  }
+  function draw(a) {
+    // Local flat map in nautical miles, north up.
+    const at = ([lat, lon]) => [(((lon - a.lon + 540) % 360) - 180) * 60 * Math.cos(a.lat * rad), (lat - a.lat) * 60]
+    const go = ([x, y], course, nm) => [x + Math.sin(course * rad) * nm, y + Math.cos(course * rad) * nm]
+    const heading = side * 45, far = go([0, 0], heading, 60)
+    const id = a.chosen[side][arriving ? 1 : 0]
+    const airport = { ...a, iata: a.code }
+    const [name, cruise, ceiling, needs] = a.aircraft
+    const lists = (rows) => rows.map(([name, runways, points]) => ({ name, runways, points }))
+    const plan = window.path.flight(airport, heading, arriving, { cruise, ceiling, runway: needs },
+      a.runways.map(([id, lat, lon, course, length, ils, elevation]) => ({ id, lat, lon, course, length, ils: Boolean(ils), elevation, paved: true })),
+      a.finals.length || a.departures.length || a.arrivals.length ? { departures: lists(a.departures), arrivals: lists(a.arrivals), finals: lists(a.finals) } : undefined)
+    const path = window.path.nearby(a, plan, 60).map((p) => at([p.lat, p.lon]))
+    const used = arriving ? plan.flight.arrival : plan.flight.departure
+    const real = Boolean(used)
+    const label = real ? 'Uses published path ' + used : !id ? 'No runway data, so this is a straight line' : arriving ? 'Estimated: straight final of up to 10 NM' : 'Estimated: straight out 3 NM, then on course'
+    // Name the published fixes that the path passes.
+    const marks = (arriving ? [...a.arrivals, ...a.finals] : a.departures)
+      .filter(([name, runways]) => used.split(' ').includes(name) && (!runways.length || runways.some((r) => r === id || (r.length === 2 && id.startsWith(r)))))
+      .flatMap(([, , points]) => points.map((p) => [p[0], at([p[1], p[2]])]))
+      .filter((m, i, all) => all.findIndex((n) => n[0] === m[0]) === i && path.some((p, j) => j && near2(path[j - 1], p, m[1]) < 1.5))
+    const R = 34, X = (p) => (320 + p[0] * (300 / R)).toFixed(1), Y = (p) => (320 - p[1] * (300 / R)).toFixed(1), xy = (p) => X(p) + ' ' + Y(p)
+    const near = (p) => Math.abs(p[0]) < R && Math.abs(p[1]) < R
+    const d = path.length ? 'M' + path.map(xy).join('L') : ''
+    const color = arriving ? 'var(--in)' : 'var(--go)'
+    const rings = [10, 20, 30].map((r) => '<circle cx="320" cy="320" r="' + r * (300 / R) + '" fill="none" stroke="#1c2d3c"/><text x="324" y="' + (320 - r * (300 / R) - 4) + '">' + r + ' NM</text>').join('')
+    const lines = a.runways.map((r) => { const p = at([r[1], r[2]]); return '<path d="M' + xy(p) + 'L' + xy(go(p, r[3], r[4] / 6076)) + '" stroke="' + (r[0] === id ? '#fff' : '#6f8598') + '" stroke-width="' + (r[0] === id ? 5 : 3) + '"/>' }).join('')
+    // Close-up of the runways
+    const pts = a.runways.flatMap((r) => { const p = at([r[1], r[2]]); return [p, go(p, r[3], r[4] / 6076)] })
+    const reach = Math.max(1, ...pts.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1])))) * 1.35, z = 85 / reach
+    const c = (p) => (545 + p[0] * z).toFixed(1) + ' ' + (545 - p[1] * z).toFixed(1)
+    const close = a.runways.length ? '<rect x="455" y="455" width="180" height="180" rx="8" fill="#0b1824" stroke="var(--line)"/>' + a.runways.map((r) => { const p = at([r[1], r[2]]), q = go(go(p, r[3] + 180, reach * 0.14), r[3] + ({ L: -90, R: 90 }[r[0][2]] ?? 0), r[0][2] && r[0][2] !== 'C' ? reach * 0.08 : 0); return '<path d="M' + c(p) + 'L' + c(go(p, r[3], r[4] / 6076)) + '" stroke="' + (r[0] === id ? color : '#6f8598') + '" stroke-width="3"/><text class="' + (r[0] === id ? 'rw' : '') + '" text-anchor="middle" x="' + c(q).split(' ')[0] + '" y="' + (+c(q).split(' ')[1] + 4) + '">' + r[0] + '</text>' }).join('') : ''
+    const dots = marks.filter((m) => near(m[1])).map((m) => '<circle cx="' + X(m[1]) + '" cy="' + Y(m[1]) + '" r="3" fill="' + color + '"/><text x="' + (+X(m[1]) + 6) + '" y="' + (+Y(m[1]) - 5) + '">' + esc(m[0]) + '</text>').join('')
+    return { svg: '<svg viewBox="0 0 640 640" role="img" aria-label="Paths near ' + esc(a.code) + '">' + rings + '<path d="M' + xy([0, 0]) + 'L' + xy(far) + '" stroke="#8aa0b3" stroke-width="2" stroke-dasharray="6 6"/>' + lines + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linejoin="round"' + (real ? '' : ' stroke-dasharray="10 5"') + '/>' + dots + close + '</svg>', label, color, id }
+  }
+  function show() {
+    const a = current, map = draw(a), key = (arriving ? 'A' : 'D') + map.id, note = notes[a.code] ?? {}
+    const unique = (paths) => [...new Set(paths.map((p) => p[0]))]
+    const count = (n, one) => n + ' ' + one + (n === 1 ? '' : 's')
+    $('airport').innerHTML = '<h2>' + esc(a.code) + ' · ' + esc(a.city || a.name) + '</h2><div class="soft">' + esc(a.name) + ' · ' + esc([a.icao, a.country].filter(Boolean).join(' · ')) + ' · ' + a.elevation.toLocaleString('en-US') + ' ft · checked with ' + esc(a.aircraft[0]) + '</div>' +
+      '<div class="row" style="margin-top:14px"><button data-way="0" aria-pressed="' + !arriving + '">Takeoff</button><button data-way="1" aria-pressed="' + arriving + '">Landing</button><span class="soft" style="margin-left:8px">' + (arriving ? 'Arriving from' : 'Heading') + '</span>' + names.map((n, i) => '<button data-side="' + i + '" aria-pressed="' + (i === side) + '">' + n + '</button>').join('') + '</div>' +
+      '<div class="two"><section>' + map.svg + '<div class="key"><span><i style="border-color:' + map.color + '"></i>' + esc(map.label) + '</span><span><i style="border-color:#8aa0b3;border-top-style:dashed"></i>Straight to the airport</span></div>' +
+      '<h3>Runways</h3><div class="scroll"><table><tr><th>Runway</th><th>Direction</th><th>Length</th><th>ILS in data</th></tr>' + a.runways.map((r) => '<tr><td>' + r[0] + (r[0] === map.id ? ' · used here' : '') + '</td><td>' + String(r[3]).padStart(3, '0') + '°</td><td>' + r[4].toLocaleString('en-US') + ' ft</td><td>' + (r[5] ? 'Yes' : 'No') + '</td></tr>').join('') + '</table></div>' +
+      (a.departures.length || a.arrivals.length ? '<h3>Published by the FAA</h3><p class="soft">' + count(unique(a.departures).length, 'departure') + ': ' + esc(unique(a.departures).join(', ') || 'none') + '<br>' + count(unique(a.arrivals).length, 'arrival') + ': ' + esc(unique(a.arrivals).join(', ') || 'none') + '</p>' : a.us ? '' : '<p class="soft">No published procedures are available for this airport in the project.</p>') + '</section>' +
+      '<section><h3 style="margin-top:0">To check</h3>' + (a.issues.length ? '<ul class="issues">' + a.issues.map((i) => '<li>' + esc(i) + '</li>').join('') + '</ul>' : '<p class="soft">Nothing flagged for this airport alone. See Every airport.</p>') + (a.approach ? '<p class="soft">Approach unit in data: ' + esc(a.approach) + '</p>' : '') +
+      '<h3>My notes</h3><div class="row"><button id="ok" aria-pressed="' + Boolean(note.ok) + '">Looks right</button></div><textarea id="note" aria-label="My notes for ' + esc(a.code) + '" placeholder="What should change? For example: departures normally use 28L or 28R">' + esc(note.text ?? '') + '</textarea>' +
+      '<h3>' + (arriving ? 'Approach and landing calls' : 'Takeoff calls') + '</h3><ol>' + (a.calls[key] ?? []).map(([who, text, when]) => '<li class="' + (who === 'Pilot' ? 'Pilot' : '') + '"><small>' + esc(who) + ' <span class="soft">' + esc(when) + '</span></small>' + esc(text) + '</li>').join('') + '</ol></section></div>'
+    for (const b of document.querySelectorAll('[data-way]')) b.onclick = () => { arriving = b.dataset.way === '1'; show() }
+    for (const b of document.querySelectorAll('[data-side]')) b.onclick = () => { side = +b.dataset.side; show() }
+    const keep = (change) => { const n = { ...notes[a.code], ...change }; if (n.ok || n.text) notes[a.code] = n; else delete notes[a.code]; save(); list() }
+    $('ok').onclick = () => { keep({ ok: !notes[a.code]?.ok }); $('ok').setAttribute('aria-pressed', Boolean(notes[a.code]?.ok)) }
+    $('note').oninput = () => keep({ text: $('note').value.trim() })
+  }
+  $('copy').onclick = async () => {
+    const text = Object.entries(notes).map(([code, n]) => code + ': ' + [n.ok ? 'looks right' : '', n.text].filter(Boolean).join('. ')).join('\n')
+    try { await navigator.clipboard.writeText(text); $('copy').textContent = text ? 'Copied' : 'No notes yet' } catch { prompt('Copy your notes', text) }
+    setTimeout(() => ($('copy').textContent = 'Copy my notes'), 1800)
+  }
+  let limit = 200
+  $('ptype').innerHTML = '<option value="">All types</option>' + [...new Set(data.phrases.map((p) => p[1]))].sort().map((t) => '<option>' + esc(t) + '</option>').join('')
+  function phrases() {
+    const q = $('pfind').value.trim().toLowerCase()
+    const found = data.phrases.filter((p) => (!$('pvoice').value || p[0] === $('pvoice').value) && (!$('ptype').value || p[1] === $('ptype').value) && (!q || (p[2] + ' ' + p[3]).toLowerCase().includes(q)))
+    $('pcount').textContent = found.length.toLocaleString('en-US') + ' phrases'
+    $('ptable').innerHTML = '<tr><th>Voice</th><th>Type</th><th>On screen</th><th>Spoken</th></tr>' + found.slice(0, limit).map((p) => '<tr>' + p.map((v) => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('')
+    $('more').hidden = found.length <= limit
+  }
+  $('pfind').oninput = $('ptype').onchange = $('pvoice').onchange = () => { limit = 200; phrases() }
+  $('more').onclick = () => { limit += 500; phrases() }
+  list(); show(); phrases()
+</script>
+</html>
