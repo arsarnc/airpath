@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>About · Airpath</title>
+<meta name="description" content="Airpath is a free flight simulator that runs in your browser, with real airway data, runways and simulated air traffic control calls." />
+<link rel="icon" href="/logo.svg" />
+<style>
+  :root { color-scheme:dark; --bg:#0b1520; --panel:#111f2d; --line:#26394b; --text:#e9f1f7; --soft:#a9bccc; --go:#51e7d8 }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 Inter,system-ui,sans-serif }
+  a { color:var(--go); text-underline-offset:3px }
+  :focus-visible { outline:2px solid var(--go); outline-offset:3px }
+  header { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; padding:16px 24px; border-bottom:1px solid var(--line) }
+  .home { display:flex; align-items:center; gap:9px; margin-right:auto; color:inherit; text-decoration:none; font-weight:700; font-size:20px }
+  .home img { width:32px }
+  nav { display:flex; flex-wrap:wrap; gap:8px 20px } nav a { color:var(--text); text-decoration:none } nav a:hover { color:var(--go) }
+  main { max-width:720px; margin:0 auto; padding:56px 24px 80px }
+  h1 { font-size:38px; line-height:1.15; letter-spacing:-.8px; margin:0 0 18px; text-wrap:balance }
+  h2 { font-size:20px; margin:44px 0 10px }
+  p { margin:0 0 14px } .lead { font-size:19px; color:var(--soft) }
+  ul { margin:0; padding-left:20px } li { margin:6px 0 }
+  .open { display:inline-block; margin-top:12px; padding:12px 22px; border-radius:10px; background:var(--go); color:#06211d; font-weight:650; text-decoration:none }
+  .open:hover { background:#7df0e4 }
+  .note { padding:14px 18px; border-left:3px solid #ffd479; background:var(--panel); border-radius:0 8px 8px 0 }
+  @media (max-width:560px) { main { padding:36px 20px 60px } h1 { font-size:31px } }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/"><img src="/logo.svg" alt="" />Airpath</a>
+  <nav aria-label="Site">
+    <a href="/">Simulator</a>
+    <a href="/review/index.html">Airport review</a>
+    <a href="https://github.com/arsarnc/airpath">GitHub</a>
+  </nav>
+</header>
+<main>
+  <h1>About Airpath</h1>
+  <p class="lead">Airpath is a free flight simulator that runs in your browser. Choose two airports and an aircraft, then follow the flight from runway to runway and listen to its radio calls.</p>
+  <a class="open" href="/">Open the simulator</a>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Plans routes between 11,532 airports over airways and waypoints from 2013.</li>
+    <li>Models 72 aircraft, with their range and diversion limits.</li>
+    <li>Flies a full climb, cruise, descent and landing, lined up with the runway where runway data is available.</li>
+    <li>Plays radio calls between a pilot and air traffic control. The voices are computer-generated, and the flight, Airpath 42, is fictional.</li>
+    <li>Shows the runways, paths and calls at 4,148 airports in the <a href="/review/index.html">airport review</a>.</li>
+  </ul>
+
+  <h2>For simulation only</h2>
+  <p class="note">Do not use Airpath for real navigation or flight planning. It has no live traffic, weather or airspace information, and some of its data is old or estimated.</p>
+
+  <h2>Who made it</h2>
+  <p>Airpath is made by <a href="https://github.com/arsarnc" rel="me">arsarnc</a>.</p>
+  <p>Found a mistake or have an idea? <a href="https://github.com/arsarnc/airpath/issues">Tell me on GitHub</a>. For a wrong call or path, include the route and what you expected.</p>
+
+  <h2>Your privacy</h2>
+  <p>Airpath needs no account. Recent routes, settings and review notes are saved in your browser only.</p>
+
+  <h2>Data and licenses</h2>
+  <p>Airpath uses data from <a href="https://ourairports.com/data/">OurAirports</a>, <a href="https://gitlab.com/flightgear/fgdata/-/tree/next/Navaids">FlightGear</a> and Robin A. Peel, the <a href="https://github.com/vatglasses-project/vatglasses-data">VATGlasses Data Project</a>, the <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/cifp/">FAA</a> and <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The voices were made with <a href="https://soniox.com/">Soniox</a>.</p>
+  <p>The code is open source under the <a href="https://github.com/arsarnc/airpath/blob/main/LICENSE">MIT License</a>. The data, fonts, icons and voices have <a href="https://github.com/arsarnc/airpath/blob/main/THIRD_PARTY_NOTICES.md">their own terms</a>. The airspace data does not allow commercial use.</p>
+</main>
+</body>
+</html>

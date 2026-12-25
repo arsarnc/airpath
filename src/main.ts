@@ -864,8 +864,9 @@ function assessmentText() {
 el('assessment').onclick = () => modal('Aircraft & ETOPS', assessmentText())
 function about() {
   modal(
-    'About Airpath',
+    'How Airpath works',
     `
+    <p><a id="about-page" href="/about/index.html" target="_blank">About Airpath and who made it</a></p>
     <p>Enter a three-letter IATA code or four-letter ICAO code and choose <b>Plot route</b>. Use <b>Follow aircraft</b> below the zoom buttons to track the plane at the current zoom. Pan or choose Fit route to exit tracking. Drag to pan, scroll or pinch to zoom, and hover over a waypoint to see its inbound airway. Open Map layers and select Airways &amp; waypoints to see high and low airways and the full waypoint catalog. Zoom in for names. Hover over or tap a gold marker for its coordinates and connecting airways. Press Space to play or pause.</p>
     <p>Change the aircraft or ETOPS limit to recalculate the plotted flight. Select <b>Max diversion</b> for model assumptions. The airport layer uses purple markers. Green markers identify the closest candidate airports along the flight, and a dotted line connects the most remote sample to its nearest candidate.</p>
     <p>Open <b>Aircraft</b> to see the profile. Select its name to expand it. <b>View range</b> shows the blue dashed boundary around the origin at a constant radial scale. The map distorts circles near the poles. A refueling stop resets the range for the second leg. Stop suggestions check up to 24 scheduled airports by detour, leg balance and airport size. Services and fuel availability are unverified.</p>

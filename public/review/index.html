@@ -15,7 +15,7 @@
   header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line) }
   .home { display:flex; align-items:center; gap:8px; color:inherit; text-decoration:none; font-weight:700; font-size:18px } .home img { width:28px } .home:hover { color:var(--go) }
   h1 { font-size:16px; font-weight:500; color:var(--soft); margin:0 14px 0 0 } h2 { font-size:22px; margin:0; text-wrap:balance } h3 { font-size:15px; margin:22px 0 8px }
-  #copy { margin-left:auto }
+  .about { margin-left:auto; color:var(--soft); text-decoration:none } .about:hover { color:var(--go) }
   .airports { display:grid; grid-template-columns:300px minmax(0,1fr); height:calc(100vh - 67px) }
   aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; padding:14px; gap:8px }
   #list { overflow:auto; flex:1; margin:0 -6px }
@@ -43,6 +43,7 @@
     <button role="tab" data-tab="all">Every airport</button>
     <button role="tab" data-tab="phrases">Phrases</button>
   </div>
+  <a class="about" href="/about/index.html">About</a>
   <button id="copy">Copy my notes</button>
 </header>
 <div id="airports" class="airports">

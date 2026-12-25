@@ -2,7 +2,7 @@
 
 A flight simulator that runs in your browser. Pick two airports and an aircraft, then watch the flight follow real airways from runway to runway, with simulated air traffic control calls you can hear.
 
-**[Open Airpath](https://airpath.arsarn.workers.dev)** · [Airport review](https://airpath.arsarn.workers.dev/review/)
+**[Open Airpath](https://airpath.arsarn.workers.dev)** · [Airport review](https://airpath.arsarn.workers.dev/review/) · [About](https://airpath.arsarn.workers.dev/about/)
 
 ![Airpath showing a flight from San Francisco to New York with the ATC radio open](docs/images/airpath.jpg)
 
@@ -57,6 +57,7 @@ npx wrangler deploy --assets=./dist --name=airpath --compatibility-date=2026-12-
 | `public/data/` | Airports, runways, airways, sectors and frequencies |
 | `public/radio/` | Voice clips, one for each phrase |
 | `public/review/` | The generated airport review page |
+| `public/about/` | The About page |
 | `scripts/` | Tools that rebuild the data, voices and review page |
 | `tests/` | Unit and browser tests |
 | `docs/` | [Guide](docs/guide.md), [radio design](docs/radio-rewrite-plan.md) and review tables |
